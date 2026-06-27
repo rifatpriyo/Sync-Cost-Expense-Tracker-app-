@@ -21,6 +21,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootNavigator() {
   const theme = useTheme();
+  const onboardingDone = useSettingsStore((s) => s.onboardingDone);
   return (
     <>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
@@ -31,11 +32,17 @@ function RootNavigator() {
           animation: 'slide_from_right',
         }}
       >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="transaction/new"
-          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-        />
+        {/* Until onboarding is complete, only the onboarding screen is reachable. */}
+        <Stack.Protected guard={!onboardingDone}>
+          <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={onboardingDone}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="transaction/new"
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
+        </Stack.Protected>
       </Stack>
     </>
   );
