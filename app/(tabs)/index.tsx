@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import { Bell, Receipt } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
-import { BalanceCard, BudgetSummaryCard, SummaryPair, TransactionRow } from '@/components/finance';
+import { BalanceCard, BudgetSummaryCard, SummaryPair, SwipeableTransactionRow } from '@/components/finance';
 import { AppText, Card, EmptyState, PressableScale, Screen } from '@/components/ui';
 import { transactionsRepo, type TransactionWithMeta } from '@/db';
 import { percentChange, periodRange, previousPeriodRange } from '@/lib/date';
-import { useFinanceStore, useSettingsStore, useUIStore } from '@/store';
+import { useFinanceStore, useSettingsStore } from '@/store';
 import { useTheme } from '@/theme';
 
 function greeting(): string {
@@ -31,7 +31,6 @@ export default function HomeScreen() {
   const selectedAccountId = useFinanceStore((s) => s.selectedAccountId);
   const refreshAll = useFinanceStore((s) => s.refreshAll);
   const balance = useFinanceStore((s) => s.selectedBalance());
-  const openEdit = useUIStore((s) => s.openEdit);
 
   const [masked, setMasked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -197,12 +196,13 @@ export default function HomeScreen() {
             {recent.map((tx: TransactionWithMeta, i: number) => (
               <Animated.View
                 key={tx.id}
+                layout={LinearTransition.springify().damping(18)}
                 entering={FadeInDown.delay(300 + i * 40).springify().damping(18)}
               >
                 {i > 0 && (
                   <View style={{ height: 1, backgroundColor: theme.colors.separator, marginLeft: 58 }} />
                 )}
-                <TransactionRow tx={tx} currency={currency} onPress={(t) => openEdit(t.id)} />
+                <SwipeableTransactionRow tx={tx} currency={currency} />
               </Animated.View>
             ))}
           </Card>

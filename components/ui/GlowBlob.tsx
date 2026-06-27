@@ -1,6 +1,7 @@
 import { MotiView } from 'moti';
 import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 let counter = 0;
@@ -29,13 +30,15 @@ export function GlowBlob({
   style,
 }: GlowBlobProps) {
   const id = React.useMemo(() => `glow-${counter++}`, []);
+  const reduceMotion = useReducedMotion();
+  const animate = pulse && !reduceMotion;
   return (
     <MotiView
       pointerEvents="none"
-      from={pulse ? { opacity: 0.7, scale: 0.92 } : undefined}
-      animate={pulse ? { opacity: 1, scale: 1.06 } : undefined}
+      from={animate ? { opacity: 0.7, scale: 0.92 } : undefined}
+      animate={animate ? { opacity: 1, scale: 1.06 } : undefined}
       transition={
-        pulse
+        animate
           ? { type: 'timing', duration: 3200, loop: true, repeatReverse: true }
           : undefined
       }

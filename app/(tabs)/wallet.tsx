@@ -2,12 +2,12 @@ import { router } from 'expo-router';
 import { Plus, Receipt, Search } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
-import { TransactionRow, WalletCard, WalletEditorModal } from '@/components/finance';
+import { SwipeableTransactionRow, WalletCard, WalletEditorModal } from '@/components/finance';
 import { AppText, Card, EmptyState, Screen } from '@/components/ui';
 import type { Account, AccountWithBalance } from '@/db';
-import { useFinanceStore, useSettingsStore, useUIStore } from '@/store';
+import { useFinanceStore, useSettingsStore } from '@/store';
 import { useTheme } from '@/theme';
 
 export default function WalletScreen() {
@@ -18,7 +18,6 @@ export default function WalletScreen() {
   const selectedAccountId = useFinanceStore((s) => s.selectedAccountId);
   const selectAccount = useFinanceStore((s) => s.selectAccount);
   const transactions = useFinanceStore((s) => s.transactions);
-  const openEdit = useUIStore((s) => s.openEdit);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<Account | null>(null);
@@ -169,12 +168,12 @@ export default function WalletScreen() {
           ) : (
             <Card elevation="sm" padding={theme.spacing.md}>
               {recent.map((tx, i) => (
-                <View key={tx.id}>
+                <Animated.View key={tx.id} layout={LinearTransition.springify().damping(18)}>
                   {i > 0 && (
                     <View style={{ height: 1, backgroundColor: theme.colors.separator, marginLeft: 58 }} />
                   )}
-                  <TransactionRow tx={tx} currency={currency} onPress={(t) => openEdit(t.id)} showAccount />
-                </View>
+                  <SwipeableTransactionRow tx={tx} currency={currency} showAccount />
+                </Animated.View>
               ))}
             </Card>
           )}

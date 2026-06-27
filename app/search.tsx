@@ -3,11 +3,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
-import { TransactionRow } from '@/components/finance';
+import { SwipeableTransactionRow } from '@/components/finance';
 import { AppText, Card, EmptyState, Screen, ScreenHeader } from '@/components/ui';
 import { transactionsRepo, type TransactionWithMeta, type TxType } from '@/db';
 import { Period, periodRange } from '@/lib/date';
-import { useFinanceStore, useSettingsStore, useUIStore } from '@/store';
+import { useFinanceStore, useSettingsStore } from '@/store';
 import { useTheme } from '@/theme';
 
 type DatePreset = 'all' | Period;
@@ -44,7 +44,6 @@ export default function SearchScreen() {
   const currency = useSettingsStore((s) => s.currency);
   const categories = useFinanceStore((s) => s.categories);
   const transactions = useFinanceStore((s) => s.transactions);
-  const openEdit = useUIStore((s) => s.openEdit);
 
   const [query, setQuery] = useState('');
   const [type, setType] = useState<TxType | 'all'>('all');
@@ -158,7 +157,7 @@ export default function SearchScreen() {
             {results.map((tx, i) => (
               <Animated.View key={tx.id} layout={LinearTransition} entering={FadeInDown.delay(Math.min(i, 8) * 25)}>
                 {i > 0 && <View style={{ height: 1, backgroundColor: theme.colors.separator, marginLeft: 58 }} />}
-                <TransactionRow tx={tx} currency={currency} onPress={(t) => openEdit(t.id)} showAccount />
+                <SwipeableTransactionRow tx={tx} currency={currency} showAccount />
               </Animated.View>
             ))}
           </Card>
