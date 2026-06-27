@@ -5,3 +5,5 @@ export { BudgetBar, budgetStatus } from './BudgetBar';
 export { BudgetSummaryCard } from './BudgetSummaryCard';
 export { SummaryPair } from './SummaryPair';
 export { TransactionRow } from './TransactionRow';
+export { WalletCard } from './WalletCard';
+export { WalletEditorModal } from './WalletEditorModal';

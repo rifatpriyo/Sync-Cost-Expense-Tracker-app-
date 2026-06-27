@@ -174,7 +174,7 @@ export default function HomeScreen() {
         >
           <AppText variant="h3">Transactions</AppText>
           {recent.length > 0 && (
-            <PressableScale haptic={false} onPress={() => router.navigate('/wallet')}>
+            <PressableScale haptic={false} onPress={() => router.push('/search')}>
               <AppText variant="label" color={theme.accent.from}>
                 See all
               </AppText>
