@@ -42,3 +42,6 @@ yarn-error.*
 
 # IDE
 .idea/
+
+# Built APKs (large binaries; keep the folder structure + README, ignore the .apk files)
+dist/**/*.apk
