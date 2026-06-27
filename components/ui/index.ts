@@ -8,4 +8,5 @@ export { GlowBlob } from './GlowBlob';
 export { GradientButton } from './GradientButton';
 export { PressableScale } from './PressableScale';
 export { Screen } from './Screen';
+export { ScreenHeader } from './ScreenHeader';
 export { SegmentedToggle } from './SegmentedToggle';

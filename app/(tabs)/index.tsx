@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { BalanceCard, SummaryPair, TransactionRow } from '@/components/finance';
+import { BalanceCard, BudgetSummaryCard, SummaryPair, TransactionRow } from '@/components/finance';
 import { AppText, Card, EmptyState, PressableScale, Screen } from '@/components/ui';
 import { transactionsRepo, type TransactionWithMeta } from '@/db';
 import { percentChange, periodRange, previousPeriodRange } from '@/lib/date';
@@ -151,6 +151,14 @@ export default function HomeScreen() {
             expensePct={summary.expensePct}
             currency={currency}
           />
+        </Animated.View>
+
+        {/* Monthly budget overview (hidden when no budgets set) */}
+        <Animated.View
+          entering={FadeInDown.delay(200).springify().damping(18)}
+          style={{ marginTop: theme.spacing.lg }}
+        >
+          <BudgetSummaryCard />
         </Animated.View>
 
         {/* Recent transactions */}
