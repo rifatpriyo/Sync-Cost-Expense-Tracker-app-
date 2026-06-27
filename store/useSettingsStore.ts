@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-import { settingsRepo } from '@/db';
+import { settingsRepo, wipeAllData } from '@/db';
+import { useFinanceStore } from './useFinanceStore';
 import { ThemeMode, useThemeStore } from './useThemeStore';
 
 type SettingsState = {
@@ -15,6 +16,8 @@ type SettingsState = {
   setCurrency: (currency: string) => Promise<void>;
   setTheme: (theme: ThemeMode) => Promise<void>;
   setOnboardingDone: (done: boolean) => Promise<void>;
+  /** Wipe all financial data back to seeded defaults, keeping profile preferences. */
+  resetAllData: () => Promise<void>;
 };
 
 function asMode(v: string | null): ThemeMode {
@@ -22,7 +25,7 @@ function asMode(v: string | null): ThemeMode {
 }
 
 /** App settings backed by the SQLite `settings` table; mirrors theme into the theme store. */
-export const useSettingsStore = create<SettingsState>((set) => ({
+export const useSettingsStore = create<SettingsState>((set, get) => ({
   ready: false,
   name: '',
   currency: 'BDT',
@@ -61,5 +64,17 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   setOnboardingDone: async (done) => {
     await settingsRepo.set('onboarding_done', done ? '1' : '0');
     set({ onboardingDone: done });
+  },
+
+  resetAllData: async () => {
+    const { name, currency, theme } = get();
+    await wipeAllData(); // drops rows + re-seeds default wallet/categories/settings
+    // Restore profile preferences (wipe reset them to defaults).
+    await settingsRepo.set('name', name);
+    await settingsRepo.set('currency', currency);
+    await settingsRepo.set('theme', theme);
+    await settingsRepo.set('onboarding_done', '1');
+    set({ onboardingDone: true });
+    await useFinanceStore.getState().refreshAll();
   },
 }));
