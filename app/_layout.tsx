@@ -13,6 +13,8 @@ import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { initDatabase } from '@/db';
+import { useFinanceStore, useSettingsStore } from '@/store';
 import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -47,12 +49,30 @@ export default function RootLayout() {
     Inter_700Bold,
     Inter_800ExtraBold,
   });
+  const [dbReady, setDbReady] = React.useState(false);
+
+  // Initialize SQLite (migrations + seed), then hydrate settings & finance stores.
+  useEffect(() => {
+    (async () => {
+      try {
+        await initDatabase();
+        await useSettingsStore.getState().hydrate();
+        await useFinanceStore.getState().bootstrap();
+      } catch (e) {
+        console.error('Boot failed', e);
+      } finally {
+        setDbReady(true);
+      }
+    })();
+  }, []);
+
+  const ready = fontsLoaded && dbReady;
 
   useEffect(() => {
-    if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded]);
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
 
-  if (!fontsLoaded) return null;
+  if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
