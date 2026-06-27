@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, Text, TextProps, TextStyle } from 'react-native';
+import { StyleProp, StyleSheet, Text, TextProps, TextStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 import type { type as TypeScale } from '@/theme/tokens';
@@ -30,15 +30,19 @@ export function AppText({
   const resolvedColor =
     (theme.colors as Record<string, string>)[color as string] ?? (color as string);
 
+  // If a caller overrides fontSize but not lineHeight, the variant's (small) lineHeight
+  // would crush/clip the larger glyphs. Drop it so RN auto-computes a correct line height.
+  const flat = StyleSheet.flatten(style) as TextStyle | undefined;
+  let variantStyle: TextStyle = theme.type[variant];
+  if (flat?.fontSize != null && flat.lineHeight == null) {
+    const { lineHeight: _omit, ...rest2 } = variantStyle;
+    variantStyle = rest2;
+  }
+
   return (
     <Text
       {...rest}
-      style={[
-        theme.type[variant],
-        { color: resolvedColor },
-        center && { textAlign: 'center' },
-        style,
-      ]}
+      style={[variantStyle, { color: resolvedColor }, center && { textAlign: 'center' }, style]}
     />
   );
 }

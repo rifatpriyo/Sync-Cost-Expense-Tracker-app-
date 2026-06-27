@@ -206,17 +206,36 @@ export function AddTransactionSheet() {
           />
         </View>
 
-        {/* Amount display */}
+        {/* Amount display — single crisp line, tabular digits, no negative spacing/ghosting.
+            The ৳ symbol may be absent from Inter, so it gets its own Text (system fallback)
+            on the same baseline as the digits. */}
         <View style={{ alignItems: 'center', marginTop: theme.spacing.xl }}>
           <AppText variant="caption" color="textMuted">
             Amount
           </AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 4 }}>
-            <AppText style={{ fontFamily: theme.fonts.semibold, fontSize: 22, color: amountColor, marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 6 }}>
+            <AppText
+              style={{
+                fontSize: 24,
+                lineHeight: 30,
+                color: amountColor,
+                includeFontPadding: false,
+                marginRight: 4,
+              }}
+            >
               {symbolFor(currency)}
             </AppText>
             <AppText
-              style={{ fontFamily: theme.fonts.extrabold, fontSize: 46, letterSpacing: -1, color: amountColor }}
+              style={{
+                fontFamily: theme.fonts.extrabold,
+                fontSize: 46,
+                // Must match the larger fontSize — AppText's default body lineHeight (21)
+                // would otherwise crush/clip the big glyphs into garbled shapes.
+                lineHeight: 54,
+                color: amountColor,
+                fontVariant: ['tabular-nums'],
+                includeFontPadding: false,
+              }}
             >
               {amount}
             </AppText>

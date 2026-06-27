@@ -74,7 +74,9 @@ export function AnimatedNumber({
       // controlled-by-animatedProps; keep RN from managing value
       value={undefined}
       style={[
-        { padding: 0, margin: 0 },
+        // tabular-nums keeps every digit the same width so the count-up never
+        // jitters or overlaps; single TextInput layer => no ghosting.
+        { padding: 0, margin: 0, fontVariant: ['tabular-nums'] },
         Platform.OS === 'android' ? { includeFontPadding: false } : null,
         style,
       ]}

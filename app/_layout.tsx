@@ -10,6 +10,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
+import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -20,6 +21,9 @@ import { useFinanceStore, useSettingsStore } from '@/store';
 import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Silence a noisy deprecation warning emitted by a dependency's use of RN's SafeAreaView.
+LogBox.ignoreLogs(['SafeAreaView has been deprecated']);
 
 function RootNavigator() {
   const theme = useTheme();
