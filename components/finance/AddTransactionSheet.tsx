@@ -61,7 +61,8 @@ export function AddTransactionSheet() {
     [categories, type],
   );
 
-  // Reset / prefill whenever the sheet opens.
+  // Reset / prefill whenever the sheet opens. The sheet is only mounted while
+  // `sheetOpen` is true (see early return below), so it never overlays content when closed.
   useEffect(() => {
     if (!sheetOpen) return;
     (async () => {
@@ -84,7 +85,6 @@ export function AddTransactionSheet() {
         setNote('');
       }
       setShowCalendar(false);
-      sheetRef.current?.expand();
     })();
   }, [sheetOpen, sheetMode, editingId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -94,14 +94,10 @@ export function AddTransactionSheet() {
     setCategoryId(filteredCategories[0]?.id ?? null);
   }, [type, filteredCategories]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Animate the sheet down; onClose then unmounts it via the store.
   const handleClose = useCallback(() => {
     sheetRef.current?.close();
   }, []);
-
-  // Sync store -> sheet for external closes.
-  useEffect(() => {
-    if (!sheetOpen) sheetRef.current?.close();
-  }, [sheetOpen]);
 
   const numericAmount = parseFloat(amount) || 0;
   const canSave = numericAmount > 0 && categoryId != null && accountId != null;
@@ -158,16 +154,19 @@ export function AddTransactionSheet() {
 
   const amountColor = type === 'income' ? theme.signal.income : theme.signal.expense;
 
+  // Only mount the sheet while open — when closed it's not in the tree at all,
+  // so it can never sit over (and swallow touches on) the active screen.
+  if (!sheetOpen) return null;
+
   return (
     <BottomSheet
       ref={sheetRef}
-      index={-1}
+      index={0}
       snapPoints={['90%']}
+      enableDynamicSizing={false}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
-      onClose={() => {
-        if (useUIStore.getState().sheetOpen) closeSheet();
-      }}
+      onClose={closeSheet}
       handleIndicatorStyle={{ backgroundColor: theme.colors.fillStrong, width: 44 }}
       backgroundStyle={{ backgroundColor: theme.colors.background, borderRadius: theme.radius.xxl }}
     >
