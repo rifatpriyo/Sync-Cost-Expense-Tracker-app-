@@ -18,7 +18,7 @@ export type TransactionRowProps = {
 };
 
 /** A single transaction line: category icon, title, date, signed colored amount. */
-export function TransactionRow({ tx, currency, onPress, showAccount }: TransactionRowProps) {
+function TransactionRowBase({ tx, currency, onPress, showAccount }: TransactionRowProps) {
   const theme = useTheme();
   const isIncome = tx.type === 'income';
   const color = isIncome ? theme.signal.income : theme.signal.expense;
@@ -55,3 +55,6 @@ export function TransactionRow({ tx, currency, onPress, showAccount }: Transacti
     </PressableScale>
   );
 }
+
+/** Memoized so rows don't re-render when sibling rows / parent state change. */
+export const TransactionRow = React.memo(TransactionRowBase);

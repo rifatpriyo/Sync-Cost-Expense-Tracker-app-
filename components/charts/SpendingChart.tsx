@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
@@ -21,15 +21,13 @@ export type SpendingChartProps = {
 export function SpendingChart({ data, currency, width, height = 190 }: SpendingChartProps) {
   const theme = useTheme();
 
-  const chartData = data.map((p) => ({
-    value: p.value,
-    label: p.label,
-    labelFull: p.labelFull,
-  }));
-
-  const maxValue = Math.max(10, ...data.map((p) => p.value));
-  const count = Math.max(1, data.length);
-  const spacing = (width - 16) / count;
+  // Memoize derived chart inputs so unrelated re-renders don't rebuild the dataset.
+  const { chartData, maxValue, spacing } = useMemo(() => {
+    const cd = data.map((p) => ({ value: p.value, label: p.label, labelFull: p.labelFull }));
+    const mv = Math.max(10, ...data.map((p) => p.value));
+    const count = Math.max(1, data.length);
+    return { chartData: cd, maxValue: mv, spacing: (width - 16) / count };
+  }, [data, width]);
 
   return (
     <LineChart

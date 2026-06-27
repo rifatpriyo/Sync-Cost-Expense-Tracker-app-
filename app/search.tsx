@@ -1,7 +1,6 @@
 import { Search as SearchIcon, SearchX } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, type ListRenderItem, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { SwipeableTransactionRow } from '@/components/finance';
 import { AppText, Card, EmptyState, Screen, ScreenHeader } from '@/components/ui';
@@ -80,6 +79,17 @@ export default function SearchScreen() {
     if (categoryId != null && !filteredCats.some((c) => c.id === categoryId)) setCategoryId(null);
   }, [filteredCats, categoryId]);
 
+  // Stable FlatList callbacks (avoid re-creating per render).
+  const keyExtractor = useCallback((item: TransactionWithMeta) => String(item.id), []);
+  const renderItem = useCallback<ListRenderItem<TransactionWithMeta>>(
+    ({ item }) => <SwipeableTransactionRow tx={item} currency={currency} showAccount />,
+    [currency],
+  );
+  const Separator = useCallback(
+    () => <View style={{ height: 1, backgroundColor: theme.colors.separator, marginLeft: 58 }} />,
+    [theme.colors.separator],
+  );
+
   return (
     <Screen edges={['top']}>
       <ScreenHeader title="Search" subtitle={`${results.length} result${results.length === 1 ? '' : 's'}`} />
@@ -122,7 +132,12 @@ export default function SearchScreen() {
         ))}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: theme.spacing.xl, gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ paddingHorizontal: theme.spacing.xl, gap: theme.spacing.sm, marginTop: theme.spacing.sm, alignItems: 'flex-start' }}
+      >
         {([
           ['all', 'Any time'],
           ['week', 'This week'],
@@ -134,35 +149,48 @@ export default function SearchScreen() {
       </ScrollView>
 
       {/* Category filter */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: theme.spacing.xl, gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ paddingHorizontal: theme.spacing.xl, gap: theme.spacing.sm, marginTop: theme.spacing.sm, alignItems: 'flex-start' }}
+      >
         <Chip label="All categories" active={categoryId == null} onPress={() => setCategoryId(null)} />
         {filteredCats.map((c) => (
           <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
         ))}
       </ScrollView>
 
-      {/* Results */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: theme.spacing.xl, paddingTop: theme.spacing.lg, paddingBottom: 40 }}
-      >
-        {results.length === 0 ? (
-          <Animated.View entering={FadeIn}>
-            <Card alt elevation="sm">
-              <EmptyState icon={SearchX} title="No matches" message="Try a different search or filter." compact />
-            </Card>
-          </Animated.View>
-        ) : (
-          <Card elevation="sm" padding={theme.spacing.md}>
-            {results.map((tx, i) => (
-              <Animated.View key={tx.id} layout={LinearTransition} entering={FadeInDown.delay(Math.min(i, 8) * 25)}>
-                {i > 0 && <View style={{ height: 1, backgroundColor: theme.colors.separator, marginLeft: 58 }} />}
-                <SwipeableTransactionRow tx={tx} currency={currency} showAccount />
-              </Animated.View>
-            ))}
+      {/* Results — virtualized FlatList (handles up to 300 rows smoothly) */}
+      {results.length === 0 ? (
+        <View style={{ paddingHorizontal: theme.spacing.xl, paddingTop: theme.spacing.lg }}>
+          <Card alt elevation="sm">
+            <EmptyState icon={SearchX} title="No matches" message="Try a different search or filter." compact />
           </Card>
-        )}
-      </ScrollView>
+        </View>
+      ) : (
+        <FlatList
+          data={results}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          ItemSeparatorComponent={Separator}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          initialNumToRender={12}
+          maxToRenderPerBatch={12}
+          windowSize={9}
+          removeClippedSubviews
+          style={{
+            flex: 1,
+            marginHorizontal: theme.spacing.xl,
+            marginTop: theme.spacing.lg,
+            backgroundColor: theme.colors.card,
+            borderRadius: theme.radius.xl,
+          }}
+          contentContainerStyle={{ paddingVertical: theme.spacing.xs, paddingBottom: theme.spacing.xxxl }}
+        />
+      )}
     </Screen>
   );
 }

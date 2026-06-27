@@ -71,7 +71,7 @@ export type SwipeableTransactionRowProps = {
 };
 
 /** TransactionRow with swipe-left to reveal Edit + Delete actions (spring + haptic). */
-export function SwipeableTransactionRow({ tx, currency, showAccount }: SwipeableTransactionRowProps) {
+function SwipeableTransactionRowBase({ tx, currency, showAccount }: SwipeableTransactionRowProps) {
   const theme = useTheme();
   const ref = useRef<SwipeableMethods>(null);
   const deleteTransaction = useFinanceStore((s) => s.deleteTransaction);
@@ -106,3 +106,6 @@ export function SwipeableTransactionRow({ tx, currency, showAccount }: Swipeable
     </ReanimatedSwipeable>
   );
 }
+
+/** Memoized so each row only re-renders when its own data changes. */
+export const SwipeableTransactionRow = React.memo(SwipeableTransactionRowBase);

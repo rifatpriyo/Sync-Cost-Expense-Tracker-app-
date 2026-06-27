@@ -32,6 +32,15 @@ export function GlowBlob({
   const id = React.useMemo(() => `glow-${counter++}`, []);
   const reduceMotion = useReducedMotion();
   const animate = pulse && !reduceMotion;
+
+  // Defer the (purely decorative) SVG gradient until after the first paint so it
+  // never costs frames on screen mount.
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    const h = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(h);
+  }, []);
+
   return (
     <MotiView
       pointerEvents="none"
@@ -44,6 +53,7 @@ export function GlowBlob({
       }
       style={[{ width: size, height: size }, style]}
     >
+      {ready && (
       <Svg width={size} height={size}>
         <Defs>
           <RadialGradient id={id} cx="50%" cy="50%" r="50%">
@@ -54,6 +64,7 @@ export function GlowBlob({
         </Defs>
         <Rect x="0" y="0" width={size} height={size} fill={`url(#${id})`} />
       </Svg>
+      )}
     </MotiView>
   );
 }

@@ -100,15 +100,18 @@ export function AddTransactionSheet() {
     setCategoryId(filteredCategories[0]?.id ?? null);
   }, [type, filteredCategories]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Animate the sheet down; onClose then unmounts it via the store.
+  // Close deterministically via the store: sheetOpen=false unmounts the sheet.
+  // (Relying on the imperative close()->onClose chain is unreliable here because the
+  // sheet uses a fixed index={0}, which re-asserts open on the re-renders triggered by
+  // the DB write — leaving the FAB stuck as ×.)
   const handleClose = useCallback(() => {
-    sheetRef.current?.close();
-  }, []);
+    closeSheet();
+  }, [closeSheet]);
 
   const numericAmount = parseFloat(amount) || 0;
   const canSave = numericAmount > 0 && categoryId != null && accountId != null;
 
-  const onSave = async () => {
+  const onSave = () => {
     if (!canSave || categoryId == null || accountId == null) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     const payload = {
@@ -119,12 +122,11 @@ export function AddTransactionSheet() {
       note: note.trim() || null,
       date,
     };
-    if (sheetMode === 'edit' && editingId != null) {
-      await updateTransaction(editingId, payload);
-    } else {
-      await addTransaction(payload);
-    }
+    const isEdit = sheetMode === 'edit' && editingId != null;
+    // Close immediately for a snappy feel; the DB write + store refresh runs after.
     handleClose();
+    if (isEdit) void updateTransaction(editingId!, payload);
+    else void addTransaction(payload);
   };
 
   const onDelete = () => {
@@ -134,10 +136,11 @@ export function AddTransactionSheet() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: async () => {
+        onPress: () => {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
-          await deleteTransaction(editingId);
+          const id = editingId;
           handleClose();
+          void deleteTransaction(id);
         },
       },
     ]);
