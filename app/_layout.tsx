@@ -13,6 +13,7 @@ import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AddTransactionSheet } from '@/components/finance/AddTransactionSheet';
 import { initDatabase } from '@/db';
 import { useFinanceStore, useSettingsStore } from '@/store';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -38,10 +39,6 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={onboardingDone}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="transaction/new"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
         </Stack.Protected>
       </Stack>
     </>
@@ -86,6 +83,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <RootNavigator />
+          <AddTransactionSheet />
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

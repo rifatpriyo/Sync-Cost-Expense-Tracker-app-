@@ -4,11 +4,17 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Home, LucideIcon, PieChart, Plus, User, Wallet } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 
 import { PressableScale } from '@/components/ui/PressableScale';
+import { useUIStore } from '@/store';
 import { useTheme } from '@/theme';
 
 /** Icon for each tab route name. */
@@ -21,20 +27,30 @@ const ICONS: Record<string, LucideIcon> = {
 
 const FAB_SIZE = 60;
 
-export type BottomTabBarProps = MaterialTopTabBarProps & {
-  /** Called when the floating + button is pressed (opens the add sheet). */
-  onAddPress?: () => void;
-};
+export type BottomTabBarProps = MaterialTopTabBarProps;
 
 /**
  * Frosted bottom navigation. Renders 4 swipeable tabs split around a floating
  * dark + button. Icon scale/opacity and the blob indicator are driven by the
- * live pager `position` so they track finger-swipes 1:1.
+ * live pager `position` so they track finger-swipes 1:1. The + opens the global
+ * add sheet and rotates 45° into an × while it's open.
  */
-export function BottomTabBar({ state, navigation, position, onAddPress }: BottomTabBarProps) {
+export function BottomTabBar({ state, navigation, position }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
+
+  const sheetOpen = useUIStore((s) => s.sheetOpen);
+  const openAdd = useUIStore((s) => s.openAdd);
+  const closeSheet = useUIStore((s) => s.closeSheet);
+
+  // Rotate the + into an × (45°) while the add sheet is open.
+  const fabRotation = useDerivedValue(() =>
+    withSpring(sheetOpen ? 45 : 0, { damping: 14, stiffness: 200 }),
+  );
+  const fabIconStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${fabRotation.value}deg` }],
+  }));
 
   const routes = state.routes;
   const tabCount = routes.length; // 4
@@ -146,7 +162,8 @@ export function BottomTabBar({ state, navigation, position, onAddPress }: Bottom
       <PressableScale
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-          onAddPress?.();
+          if (sheetOpen) closeSheet();
+          else openAdd();
         }}
         activeScale={0.9}
         haptic={false}
@@ -159,7 +176,9 @@ export function BottomTabBar({ state, navigation, position, onAddPress }: Bottom
             end={{ x: 1, y: 1 }}
             style={styles.fab}
           >
-            <Plus size={28} color="#FFFFFF" strokeWidth={2.6} />
+            <Reanimated.View style={fabIconStyle}>
+              <Plus size={28} color="#FFFFFF" strokeWidth={2.6} />
+            </Reanimated.View>
           </LinearGradient>
         </View>
       </PressableScale>

@@ -8,7 +8,7 @@ import { BalanceCard, SummaryPair, TransactionRow } from '@/components/finance';
 import { AppText, Card, EmptyState, PressableScale, Screen } from '@/components/ui';
 import { transactionsRepo, type TransactionWithMeta } from '@/db';
 import { percentChange, periodRange, previousPeriodRange } from '@/lib/date';
-import { useFinanceStore, useSettingsStore } from '@/store';
+import { useFinanceStore, useSettingsStore, useUIStore } from '@/store';
 import { useTheme } from '@/theme';
 
 function greeting(): string {
@@ -31,6 +31,7 @@ export default function HomeScreen() {
   const selectedAccountId = useFinanceStore((s) => s.selectedAccountId);
   const refreshAll = useFinanceStore((s) => s.refreshAll);
   const balance = useFinanceStore((s) => s.selectedBalance());
+  const openEdit = useUIStore((s) => s.openEdit);
 
   const [masked, setMasked] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -193,11 +194,7 @@ export default function HomeScreen() {
                 {i > 0 && (
                   <View style={{ height: 1, backgroundColor: theme.colors.separator, marginLeft: 58 }} />
                 )}
-                <TransactionRow
-                  tx={tx}
-                  currency={currency}
-                  onPress={(t) => router.push(`/transaction/${t.id}`)}
-                />
+                <TransactionRow tx={tx} currency={currency} onPress={(t) => openEdit(t.id)} />
               </Animated.View>
             ))}
           </Card>

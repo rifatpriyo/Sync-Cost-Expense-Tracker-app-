@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 // SDK 56: import the material-top-tabs navigator from expo-router's own entry,
 // NOT from @react-navigation/* (which is no longer allowed in app code).
 import { TopTabs } from 'expo-router/js-top-tabs';
@@ -11,9 +10,7 @@ export default function TabsLayout() {
     <TopTabs
       // Render the bar at the bottom and swap in our fully custom frosted bar.
       tabBarPosition="bottom"
-      tabBar={(props: any) => (
-        <BottomTabBar {...props} onAddPress={() => router.push('/transaction/new')} />
-      )}
+      tabBar={(props: any) => <BottomTabBar {...props} />}
       screenOptions={{
         swipeEnabled: true,
         animationEnabled: true,
