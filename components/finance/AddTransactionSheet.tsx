@@ -1,12 +1,15 @@
 import BottomSheet, {
   BottomSheetBackdrop,
+  BottomSheetFooter,
+  type BottomSheetFooterProps,
   BottomSheetScrollView,
 } from '@gorhom/bottom-sheet';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { CalendarDays, Trash2, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AmountKeypad } from '@/components/finance/AmountKeypad';
 import { AppText } from '@/components/ui/AppText';
@@ -38,7 +41,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  */
 export function AddTransactionSheet() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheet>(null);
+  // Measured height of the pinned footer (keypad + buttons) so scroll content can clear it.
+  const [footerHeight, setFooterHeight] = useState(360);
 
   const { sheetOpen, sheetMode, editingId, closeSheet } = useUIStore();
   const currency = useSettingsStore((s) => s.currency);
@@ -152,6 +158,39 @@ export function AddTransactionSheet() {
     [theme.dark],
   );
 
+  // Pinned footer: the keypad + actions live here so they're ALWAYS visible and never
+  // scroll. Safe-area bottom inset keeps the last row above the system nav bar.
+  const renderFooter = useCallback(
+    (props: BottomSheetFooterProps) => (
+      <BottomSheetFooter {...props}>
+        <View
+          onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+          style={{
+            backgroundColor: theme.colors.background,
+            paddingHorizontal: theme.spacing.xl,
+            paddingTop: theme.spacing.sm,
+            paddingBottom: Math.max(insets.bottom, theme.spacing.lg),
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: theme.colors.separator,
+          }}
+        >
+          <AmountKeypad value={amount} onChange={setAmount} />
+          <View style={{ marginTop: theme.spacing.sm, gap: theme.spacing.sm }}>
+            <GradientButton
+              label={sheetMode === 'edit' ? 'Save Changes' : 'Add Transaction'}
+              onPress={onSave}
+              disabled={!canSave}
+            />
+            {sheetMode === 'edit' && (
+              <GradientButton label="Delete" variant="danger" icon={Trash2} onPress={onDelete} />
+            )}
+          </View>
+        </View>
+      </BottomSheetFooter>
+    ),
+    [amount, canSave, sheetMode, insets.bottom, theme, onSave, onDelete],
+  );
+
   const amountColor = type === 'income' ? theme.signal.income : theme.signal.expense;
 
   // Only mount the sheet while open — when closed it's not in the tree at all,
@@ -162,16 +201,21 @@ export function AddTransactionSheet() {
     <BottomSheet
       ref={sheetRef}
       index={0}
-      snapPoints={['90%']}
+      snapPoints={['94%']}
       enableDynamicSizing={false}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
+      footerComponent={renderFooter}
       onClose={closeSheet}
       handleIndicatorStyle={{ backgroundColor: theme.colors.fillStrong, width: 44 }}
       backgroundStyle={{ backgroundColor: theme.colors.background, borderRadius: theme.radius.xxl }}
     >
       <BottomSheetScrollView
-        contentContainerStyle={{ paddingHorizontal: theme.spacing.xl, paddingBottom: 40 }}
+        contentContainerStyle={{
+          paddingHorizontal: theme.spacing.xl,
+          // Clear the pinned footer so the note/date aren't hidden behind it.
+          paddingBottom: footerHeight + theme.spacing.lg,
+        }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -389,19 +433,7 @@ export function AddTransactionSheet() {
             }}
           />
         </Section>
-
-        {/* Keypad */}
-        <View style={{ marginTop: theme.spacing.lg }}>
-          <AmountKeypad value={amount} onChange={setAmount} />
-        </View>
-
-        {/* Actions */}
-        <View style={{ marginTop: theme.spacing.md, gap: theme.spacing.md }}>
-          <GradientButton label={sheetMode === 'edit' ? 'Save Changes' : 'Add Transaction'} onPress={onSave} disabled={!canSave} />
-          {sheetMode === 'edit' && (
-            <GradientButton label="Delete" variant="danger" icon={Trash2} onPress={onDelete} />
-          )}
-        </View>
+        {/* Keypad + actions are rendered in the pinned footer (always visible). */}
       </BottomSheetScrollView>
     </BottomSheet>
   );
