@@ -158,7 +158,7 @@ chart. Light & dark themes via a centralized token system. Typography is **Inter
 
 **Rifat** — [@rifatpriyo](https://github.com/rifatpriyo)
 
-Designed & built solo. 🧡
+Designed & built solo. 
 
 ## 📄 License
 
