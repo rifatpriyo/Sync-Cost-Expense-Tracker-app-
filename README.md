@@ -14,6 +14,12 @@ animations, charts, budgets and multi‑wallet support. **Your data never leaves
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-555?style=for-the-badge)
 
+<br/>
+
+[![Download APK](https://img.shields.io/badge/⬇%20Download%20APK-v1.0.0-FF3D00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases/latest)
+&nbsp;
+[![Latest Release](https://img.shields.io/github/v/release/rifatpriyo/Sync-Cost-Expense-Tracker-app-?style=for-the-badge&label=release&color=222)](https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases)
+
 </div>
 
 ---
