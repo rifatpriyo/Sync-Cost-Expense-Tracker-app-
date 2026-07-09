@@ -4,6 +4,13 @@ All notable changes to **Sync Cost** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-07-09
+
+### Fixed
+- **Onboarding** — the soft keyboard no longer covers the name input. The screen now lifts
+  its content above the keyboard so you can see what you type, and tapping outside the field
+  dismisses the keyboard.
+
 ## [1.0.0] — 2026-06-28
 
 First public release. 🎉 A polished, offline-first personal expense tracker for Android.
@@ -28,3 +35,4 @@ First public release. 🎉 A polished, offline-first personal expense tracker fo
 - **Builds** — arm64-v8a (~59 MB, recommended) and universal (~150 MB) release APKs.
 
 [1.0.0]: https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases/tag/v1.0.0
+[1.0.1]: https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases/tag/v1.0.1
