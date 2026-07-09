@@ -7,7 +7,7 @@
 Track every taka with ease — a beautiful, neumorphic finance app with fluid
 animations, charts, budgets and multi‑wallet support. **Your data never leaves your device.**
 
-![Version](https://img.shields.io/badge/release-v1.0.0-FF5E00?style=for-the-badge)
+![Version](https://img.shields.io/badge/release-v1.0.1-FF5E00?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Expo SDK](https://img.shields.io/badge/Expo_SDK-56-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.85-61DAFB?style=for-the-badge&logo=react&logoColor=black)
@@ -16,7 +16,7 @@ animations, charts, budgets and multi‑wallet support. **Your data never leaves
 
 <br/>
 
-[![Download APK](https://img.shields.io/badge/⬇%20Download%20APK-v1.0.0-FF3D00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases/latest)
+[![Download APK](https://img.shields.io/badge/⬇%20Download%20APK-v1.0.1-FF3D00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases/latest)
 &nbsp;
 [![Latest Release](https://img.shields.io/github/v/release/rifatpriyo/Sync-Cost-Expense-Tracker-app-?style=for-the-badge&label=release&color=222)](https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases)
 
@@ -31,7 +31,7 @@ and **TypeScript**. It pairs a soft, neumorphic visual language with a fast SQLi
 60fps Reanimated animations. Everything works without an internet connection — the schema is
 structured so cloud sync can be layered on later (hence the name).
 
-> **Current release: `v1.0.0`** — feature‑complete, offline‑first.
+> **Current release: `v1.0.1`** — feature‑complete, offline‑first.
 
 ---
 
@@ -121,14 +121,14 @@ npx expo start
 
 > Requires the Expo SDK 56 runtime (New Architecture + Reanimated 4) — use a dev build or a matching Expo Go.
 
-### 📦 Install the APK (v1.0.0)
+### 📦 Install the APK (v1.0.1)
 
-Prebuilt release APKs live in [`dist/`](dist/):
+Grab the latest APK from the [releases page](https://github.com/rifatpriyo/Sync-Cost-Expense-Tracker-app-/releases/latest) — prebuilt APKs also live in [`dist/`](dist/):
 
 | Build | File | Size | Use |
 |-------|------|------|-----|
-| ⭐ **arm64‑v8a** (recommended) | `dist/arm64-v8a/Sync-Cost-1.0.0-arm64-v8a.apk` | ~59 MB | All modern phones |
-| Universal | `dist/universal/Sync-Cost-1.0.0-universal.apk` | ~150 MB | Older 32‑bit / x86 devices |
+| ⭐ **arm64‑v8a** (recommended) | `dist/arm64-v8a/Sync-Cost-1.0.1-arm64-v8a.apk` | ~58 MB | All modern phones |
+| Universal | `dist/universal/Sync-Cost-1.0.0-universal.apk` | ~150 MB | Older 32‑bit / x86 devices (still v1.0.0) |
 
 Copy the APK to your phone and open it (allow "install from unknown sources").
 
