@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { ArrowRight } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, TextInput, TouchableWithoutFeedback, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -86,11 +86,18 @@ export default function OnboardingScreen() {
         <GlowBlob size={400} intensity={0.3} color={accent.to} />
       </View>
 
-      <SafeAreaView style={{ flex: 1, paddingHorizontal: spacing.xxl }} edges={['top', 'bottom']}>
-        {/* Hero */}
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <HeroCard />
-        </View>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <SafeAreaView style={{ flex: 1, paddingHorizontal: spacing.xxl }} edges={['top', 'bottom']}>
+        {/* Tap anywhere outside the input to dismiss the keyboard. */}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          {/* Hero */}
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <HeroCard />
+          </View>
+        </TouchableWithoutFeedback>
 
         {/* Copy + CTA */}
         <Animated.View entering={FadeInDown.delay(260).springify().damping(18)}>
@@ -149,6 +156,7 @@ export default function OnboardingScreen() {
           </PressableScale>
         </Animated.View>
       </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
